@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dae's Diary</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #fce4ec 0%, #f3e5f5 50%, #e8eaf6 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    header {
+      text-align: center;
+      padding: 30px 20px;
+      background: rgba(255,255,255,0.85);
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      margin-bottom: 24px;
+    }
+    header h1 {
+      font-size: 2.5em;
+      color: #6a1b9a;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    header h1 span { color: #e91e63; }
+    header p { color: #888; margin-top: 6px; font-size: 0.95em; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } .container { padding: 10px; } }
+    .card {
+      background: rgba(255,255,255,0.92);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    }
+    .card h2 {
+      font-size: 1.3em;
+      color: #4a148c;
+      margin-bottom: 16px;
+      border-bottom: 2px solid #f3e5f5;
+      padding-bottom: 10px;
+    }
+    .form-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .form-row input, .form-row select {
+      flex: 1;
+      min-width: 120px;
+      padding: 10px 14px;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 0.95em;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-row input:focus, .form-row select:focus { border-color: #ce93d8; }
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95em;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .btn-primary { background: #9c27b0; color: #fff; }
+    .btn-primary:hover { background: #7b1fa2; transform: translateY(-1px); }
+    .btn-danger { background: #ef5350; color: #fff; }
+    .btn-danger:hover { background: #d32f2f; }
+    .btn-sm { padding: 6px 12px; font-size: 0.8em; border-radius: 8px; }
+    .list { margin-top: 12px; max-height: 400px; overflow-y: auto; }
+    .list::-webkit-scrollbar { width: 6px; }
+    .list::-webkit-scrollbar-thumb { background: #ce93d8; border-radius: 3px; }
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      background: #fafafa;
+      border-left: 4px solid #ce93d8;
+    }
+    .list-item .info { display: flex; flex-direction: column; gap: 2px; }
+    .list-item .date-label { font-weight: 600; color: #333; font-size: 0.95em; }
+    .list-item .date-sub { font-size: 0.82em; color: #888; }
+    .list-item .actions { display: flex; gap: 6px; }
+    .empty-state {
+      text-align: center;
+      color: #aaa;
+      padding: 30px 10px;
+      font-size: 0.9em;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 0.75em;
+      font-weight: 600;
+    }
+    .badge-period { background: #fce4ec; color: #c2185b; }
+    .badge-fertile { background: #fff3e0; color: #e65100; }
+    .badge-upcoming { background: #e8f5e9; color: #2e7d32; }
+    .badge-now { background: #e91e63; color: #fff; }
+    .today-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      background: linear-gradient(135deg, #fce4ec, #f3e5f5);
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 0.95em;
+    }
+    .today-banner .emoji { font-size: 1.4em; }
+    .summary-cards { display: flex; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+    .summary-card {
+      flex: 1;
+      min-width: 90px;
+      background: #fafafa;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .summary-card .num { font-size: 1.6em; font-weight: 700; color: #6a1b9a; }
+    .summary-card .label { font-size: 0.78em; color: #888; margin-top: 2px; }
+
+    .prediction-box {
+      background: linear-gradient(135deg, #f3e5f5, #e8eaf6);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+    }
+    .prediction-box .pred-item { flex: 1; min-width: 120px; }
+    .prediction-box .pred-label { font-size: 0.75em; color: #777; }
+    .prediction-box .pred-value { font-size: 1.1em; font-weight: 700; color: #4a148c; }
+    .prediction-box .pred-value .highlight { color: #e91e63; }
+
+    .hist-table { width: 100%; border-collapse: collapse; font-size: 0.85em; }
+    .hist-table th {
+      text-align: left;
+      padding: 8px 6px;
+      color: #888;
+      font-weight: 600;
+      font-size: 0.8em;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    .hist-table td { padding: 8px 6px; border-bottom: 1px solid #f0f0f0; }
+    .hist-table tr:hover td { background: #fcfcfc; }
+    .hist-table .cycle-num { color: #999; font-size: 0.85em; }
+    .hist-table .start-date { font-weight: 600; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1><span>Dae's</span> Diary</h1>
+    <p>Track your periods & cherish your anniversaries</p>
+  </header>
+
+  <div class="grid">
+    <!-- Period Tracker -->
+    <div class="card">
+      <h2>&#x1f4c5; Period Tracker</h2>
+      <div class="form-row">
+        <input type="date" id="periodStart">
+        <input type="date" id="periodEnd">
+        <button class="btn btn-primary" onclick="addPeriod()">Log</button>
+      </div>
+
+      <div class="prediction-box" id="predictionBox">
+        <div class="pred-item">
+          <div class="pred-label">Avg Cycle</div>
+          <div class="pred-value" id="avgCycleDisp">-</div>
+        </div>
+        <div class="pred-item">
+          <div class="pred-label">Next Period</div>
+          <div class="pred-value" id="nextPeriodDisp">-</div>
+        </div>
+        <div class="pred-item">
+          <div class="pred-label">Fertile Window</div>
+          <div class="pred-value" id="fertileDisp">-</div>
+        </div>
+        <div class="pred-item">
+          <div class="pred-label">Avg Duration</div>
+          <div class="pred-value" id="avgDurDisp">-</div>
+        </div>
+      </div>
+
+      <div style="font-size:0.82em;color:#888;margin-bottom:10px;font-weight:600;">PERIOD HISTORY</div>
+      <div class="list" id="periodList"></div>
+    </div>
+
+    <!-- Anniversaries -->
+    <div class="card">
+      <h2>&#x1f48d; Anniversaries</h2>
+      <div class="form-row">
+        <input type="date" id="annivDate">
+        <input type="text" id="annivLabel" placeholder="Label e.g. First Date">
+        <button class="btn btn-primary" onclick="addAnniv()">Add</button>
+      </div>
+      <div class="today-banner" id="annivBanner"></div>
+      <div class="list" id="annivList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const DATA_KEY = 'daes_diary_data';
+
+  function loadData() {
+    try {
+      const raw = localStorage.getItem(DATA_KEY);
+      return raw ? JSON.parse(raw) : { periods: [], anniversaries: [] };
+    } catch { return { periods: [], anniversaries: [] }; }
+  }
+
+  function saveData(data) {
+    localStorage.setItem(DATA_KEY, JSON.stringify(data));
+  }
+
+  function formatDate(d) {
+    if (!d) return '-';
+    const date = new Date(d + 'T00:00:00');
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  function formatShort(d) {
+    const date = new Date(d + 'T00:00:00');
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+
+  function daysBetween(a, b) {
+    const d1 = new Date(a + 'T00:00:00');
+    const d2 = new Date(b + 'T00:00:00');
+    return Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+  }
+
+  function addDays(dateStr, n) {
+    const d = new Date(dateStr + 'T00:00:00');
+    d.setDate(d.getDate() + n);
+    return d.toISOString().split('T')[0];
+  }
+
+  function getTodayStr() {
+    return new Date().toISOString().split('T')[0];
+  }
+
+  function isInRange(dateStr, start, end) {
+    return dateStr >= start && dateStr <= end;
+  }
+
+  // ── Periods ──
+  function addPeriod() {
+    const start = document.getElementById('periodStart').value;
+    const end = document.getElementById('periodEnd').value;
+    if (!start || !end) { alert('Please select both start and end dates.'); return; }
+    if (end < start) { alert('End date cannot be before start date.'); return; }
+    const data = loadData();
+    data.periods.push({ start, end, id: Date.now() });
+    data.periods.sort((a, b) => b.start.localeCompare(a.start));
+    saveData(data);
+    document.getElementById('periodStart').value = '';
+    document.getElementById('periodEnd').value = '';
+    renderPeriods();
+  }
+
+  function deletePeriod(id) {
+    if (!confirm('Delete this period entry?')) return;
+    const data = loadData();
+    data.periods = data.periods.filter(p => p.id !== id);
+    saveData(data);
+    renderPeriods();
+  }
+
+  function getPeriodStats(periods) {
+    const out = { avgCycle: null, avgDuration: null, nextStart: null, nextEnd: null, fertileStart: null, fertileEnd: null, isOnPeriod: false, daysUntilNext: null };
+    if (periods.length === 0) return out;
+
+    const sorted = [...periods].sort((a, b) => a.start.localeCompare(b.start));
+
+    // Avg duration
+    const durations = sorted.map(p => daysBetween(p.start, p.end) + 1);
+    out.avgDuration = Math.round(durations.reduce((s, v) => s + v, 0) / durations.length);
+
+    // Avg cycle (gap between starts)
+    let cycles = [];
+    for (let i = 1; i < sorted.length; i++) {
+      const gap = daysBetween(sorted[i-1].start, sorted[i].start);
+      if (gap >= 18 && gap <= 60) cycles.push(gap);
+    }
+    if (cycles.length === 0 && sorted.length >= 1) {
+      out.avgCycle = 28;
+    } else if (cycles.length > 0) {
+      out.avgCycle = Math.round(cycles.reduce((s, v) => s + v, 0) / cycles.length);
+    }
+
+    // Check if currently on period
+    const today = getTodayStr();
+    for (const p of periods) {
+      if (isInRange(today, p.start, p.end)) {
+        out.isOnPeriod = true;
+        break;
+      }
+    }
+
+    // Predict next start
+    if (out.avgCycle && sorted.length > 0) {
+      const last = sorted[sorted.length - 1];
+      // If last period hasn't ended yet, use its start
+      const base = (today <= last.end) ? last.start : (today > last.end ? today : last.start);
+      // Use the last start as base for prediction
+      out.nextStart = addDays(last.start, out.avgCycle);
+      // If predicted date is before today, keep adding cycles
+      while (out.nextStart < today) {
+        out.nextStart = addDays(out.nextStart, out.avgCycle);
+      }
+      out.nextEnd = addDays(out.nextStart, out.avgDuration - 1);
+      out.daysUntilNext = daysBetween(today, out.nextStart);
+
+      // Fertile window: roughly cycleLength - 14 days before next period, ~5 day window
+      const ovulationDay = addDays(out.nextStart, -14);
+      out.fertileStart = addDays(ovulationDay, -3);
+      out.fertileEnd = addDays(ovulationDay, 2);
+    }
+
+    return out;
+  }
+
+  function renderPeriods() {
+    const data = loadData();
+    const el = document.getElementById('periodList');
+    const stats = getPeriodStats(data.periods);
+
+    // Prediction box
+    document.getElementById('avgCycleDisp').textContent = stats.avgCycle ? stats.avgCycle + ' days' : '-';
+    document.getElementById('avgDurDisp').textContent = stats.avgDuration ? stats.avgDuration + ' days' : '-';
+
+    const nextEl = document.getElementById('nextPeriodDisp');
+    if (stats.isOnPeriod) {
+      nextEl.innerHTML = '<span class="highlight">Now</span>';
+    } else if (stats.nextStart) {
+      const daysLabel = stats.daysUntilNext === 0 ? 'Today!' : `in ${stats.daysUntilNext} day${stats.daysUntilNext !== 1 ? 's' : ''}`;
+      nextEl.innerHTML = `${formatDate(stats.nextStart)} <span style="font-size:0.7em;color:#888;">(${daysLabel})</span>`;
+    } else {
+      nextEl.textContent = '-';
+    }
+
+    const fertileEl = document.getElementById('fertileDisp');
+    if (stats.fertileStart) {
+      fertileEl.textContent = formatShort(stats.fertileStart) + ' - ' + formatShort(stats.fertileEnd);
+    } else {
+      fertileEl.textContent = '-';
+    }
+
+    // History table
+    if (data.periods.length === 0) {
+      el.innerHTML = '<div class="empty-state">No periods logged yet</div>';
+      return;
+    }
+
+    const sorted = [...data.periods].sort((a, b) => b.start.localeCompare(a.start));
+    const today = getTodayStr();
+
+    let html = '<table class="hist-table"><thead><tr><th>#</th><th>Start</th><th>End</th><th>Dur</th><th>Cycle</th></tr></thead><tbody>';
+    sorted.forEach((p, i) => {
+      const dur = daysBetween(p.start, p.end) + 1;
+      const isCurrent = isInRange(today, p.start, p.end);
+      // Calculate cycle gap from previous entry (chronologically)
+      const chrono = [...data.periods].sort((a, b) => a.start.localeCompare(b.start));
+      const idx = chrono.findIndex(c => c.id === p.id);
+      const gap = idx > 0 ? daysBetween(chrono[idx-1].start, p.start) : '-';
+      const gapStr = gap !== '-' ? gap + 'd' : '-';
+      const num = data.periods.length - i;
+      const rowClass = isCurrent ? ' style="background:#fce4ec;border-radius:8px;"' : '';
+      html += `<tr${rowClass}>
+        <td class="cycle-num">${num}${isCurrent ? ' <span class="badge badge-now" style="font-size:0.7em;">NOW</span>' : ''}</td>
+        <td class="start-date">${formatDate(p.start)}</td>
+        <td>${formatDate(p.end)}</td>
+        <td>${dur}d</td>
+        <td>${gapStr}</td>
+        <td><button class="btn btn-danger btn-sm" onclick="deletePeriod(${p.id})">Del</button></td>
+      </tr>`;
+    });
+    html += '</tbody></table>';
+    el.innerHTML = html;
+  }
+
+  // ── Anniversaries ──
+  function addAnniv() {
+    const date = document.getElementById('annivDate').value;
+    const label = document.getElementById('annivLabel').value.trim();
+    if (!date || !label) { alert('Please enter both a date and a label.'); return; }
+    const data = loadData();
+    if (data.anniversaries.some(a => a.date === date && a.label === label)) {
+      alert('This anniversary entry already exists.');
+      return;
+    }
+    data.anniversaries.push({ date, label, id: Date.now() });
+    data.anniversaries.sort((a, b) => a.date.localeCompare(b.date));
+    saveData(data);
+    document.getElementById('annivDate').value = '';
+    document.getElementById('annivLabel').value = '';
+    renderAnnivs();
+  }
+
+  function deleteAnniv(id) {
+    if (!confirm('Delete this anniversary?')) return;
+    const data = loadData();
+    data.anniversaries = data.anniversaries.filter(a => a.id !== id);
+    saveData(data);
+    renderAnnivs();
+  }
+
+  function getNextAnniv(annivs) {
+    if (annivs.length === 0) return null;
+    const today = getTodayStr();
+    const todayObj = new Date(today + 'T00:00:00');
+    let next = null;
+    let minDiff = Infinity;
+    for (const a of annivs) {
+      const parts = a.date.split('-');
+      let candidate = new Date(todayObj.getFullYear(), parseInt(parts[1]) - 1, parseInt(parts[2]));
+      if (candidate < todayObj) candidate.setFullYear(candidate.getFullYear() + 1);
+      const diff = Math.round((candidate - todayObj) / (1000 * 60 * 60 * 24));
+      if (diff < minDiff) { minDiff = diff; next = { ...a, diff, candidate }; }
+    }
+    return next;
+  }
+
+  function renderAnnivs() {
+    const data = loadData();
+    const el = document.getElementById('annivList');
+    const banner = document.getElementById('annivBanner');
+
+    const next = getNextAnniv(data.anniversaries);
+    if (next && next.diff === 0) {
+      banner.innerHTML = '<span class="emoji">&#x1f389;</span> <strong>Today!</strong> ' + next.label;
+    } else if (next) {
+      banner.innerHTML = '<span class="emoji">&#x23f3;</span> <strong>' + next.label +
+        '</strong> in ' + next.diff + ' day' + (next.diff > 1 ? 's' : '') +
+        ' (' + formatShort(next.date) + ')';
+    } else {
+      banner.innerHTML = '<span class="emoji">&#x1f48d;</span> No anniversaries added yet';
+    }
+
+    if (data.anniversaries.length === 0) {
+      el.innerHTML = '<div class="empty-state">No anniversaries added yet</div>';
+      return;
+    }
+    function timeSince(dateStr) {
+      const start = new Date(dateStr + 'T00:00:00');
+      const end = new Date();
+      let years = end.getFullYear() - start.getFullYear();
+      let months = end.getMonth() - start.getMonth();
+      let days = end.getDate() - start.getDate();
+      if (days < 0) { months--; const prev = new Date(end.getFullYear(), end.getMonth(), 0); days += prev.getDate(); }
+      if (months < 0) { years--; months += 12; }
+      const parts = [];
+      if (years > 0) parts.push(years + 'y');
+      if (months > 0) parts.push(months + 'mo');
+      parts.push(days + 'd');
+      return parts.join(' ');
+    }
+
+    el.innerHTML = data.anniversaries.map(a => {
+      const days = daysBetween(a.date, getTodayStr());
+      const full = timeSince(a.date);
+      const isUpcoming = next && next.id === a.id && next.diff <= 7;
+      return `<div class="list-item">
+        <div class="info">
+          <div class="date-label">${a.label} ${isUpcoming ? '<span class="badge badge-upcoming">Upcoming</span>' : ''}</div>
+          <div class="date-sub">${formatDate(a.date)} &middot; ${full}
+        </div>
+        <div class="actions">
+          <button class="btn btn-danger btn-sm" onclick="deleteAnniv(${a.id})">Del</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // ── Init ──
+  renderPeriods();
+  renderAnnivs();
+</script>
+</body>
+</html>
